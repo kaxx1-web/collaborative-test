@@ -18,28 +18,22 @@ const io = new Server(server, {
 app.use(express.static("docs"));
 
 io.on("connection", (socket) => {
-    console.log("a user connected:", + socket.id);
-    
+    console.log("🟢 New user connected:", socket.id);
+  
     socket.on("draw", (data) => {
-        socket.broadcast.emit("draw", data);
+      // rebroadcast to everyone except the sender
+      socket.broadcast.emit("draw", data);
     });
-
+  
+    // when a client clears their canvas, notify other clients to clear as well
     socket.on("clear", () => {
-        socket.broadcast.emit("clear");
+      // rebroadcast clear to everyone except the sender
+      socket.broadcast.emit("clear");
     });
+  
     socket.on("disconnect", () => {
-        console.log("user disconnected", socket.id);
+      console.log("🔴 User disconnected:", socket.id);
     });
-});
-
-// server.listen(PORT, () => {
-//     console.log(`listening on *:${PORT}`);
-// });
-
-server.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
-
-// server.listen(PORT, () => {
-//     console.log("server is running on http://localhost:${PORT}");
-// });
+  });
+  
+  server.listen(PORT, "0.0.0.0", () => console.log(`Server running on port ${3000}`));
